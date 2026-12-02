@@ -46,51 +46,60 @@ El tutor revisó el Sprint 3 completo y orienta la **siguiente fase hacia el gra
 | :--- | :--- | :---: |
 | Corpus y versiones | 1.641 chunks en `knowledge_chunks_v2` (corpus 2026.11), ninguno > 128 tokens; MIR válido de 5 PDF, 13 notebooks y 5 IDL; 150 tests en la CI. | Base |
 | Relaciones entre materiales | Solo padre-hijo y solución–ejercicio (`solves`); sin conceptos; `semantic.concept_ids` vacío. | L1, L2, S1 |
-| Índice MIR–chunk | No existe `find_by_mir_element`; `parent_chunk_id` sin usar. | L3 |
-| Benchmark | 3 casos automáticos sin revisar; las 40 de calibración ajustan y miden a la vez. | S2, A3 |
+| Índice MIR–chunk | No existe `find_by_mir_element`; `parent_chunk_id` sin usar. | A2 |
+| Benchmark | 3 casos automáticos sin revisar; las 40 de calibración ajustan y miden a la vez. | S2, S4, E1 |
 | Robustez | Mutaciones con LLM, no deterministas; sin erratas, caracteres intercalados ni puntuación. | S3 |
-| BM25 | Minúsculas + expresión regular; sin stemming, lematización ni tildes; se reconstruye en cada consulta. | A2 |
-| Comparación de configuraciones | Sin Recall@k sobre evidencias, sin ficha experimental, sin componentes separables. | A2 |
-| Valoraciones | Positivas y negativas guardadas en `auditoria`; ningún análisis de las negativas. | A4 |
+| BM25 | Minúsculas + expresión regular; sin stemming, lematización ni tildes; se reconstruye en cada consulta. | A3 |
+| Comparación de configuraciones | Sin Recall@k sobre evidencias, sin ficha experimental, sin componentes separables. | A3 |
+| Valoraciones | Positivas y negativas guardadas en `auditoria`; ningún análisis de las negativas. | L3 |
 | Orden del repositorio | Tests nombrados por persona y sprint, `Test_metricas.py` en `src/`, `probar_atlas.py` en la raíz. | L4 |
 
 ## 4. Calendario y Dependencias
 
-**L1 (contratos del grafo)** y **el contrato de pregunta de S2** deben estar fusionados el **viernes 4**. El martes 8 es festivo.
+**L1 (contratos del grafo, Lucas)** y **S2 (contrato de pregunta, Sergio)** deben estar fusionados el **viernes 4**. El martes 8 es festivo.
 
 | Fechas | Lucas | Alberto | Sergio |
 | :--- | :--- | :--- | :--- |
-| **2–4 dic** · Arranque | L1 diseño y contratos del grafo | A2 ficha y ejecutor R1–R4; A4 valoraciones | S2 contrato y guía de anotación; S1 catálogo de conceptos |
-| **5–9 dic** · Semana 1 | L2 construcción y almacén del grafo | A1 Graph Retriever sobre grafo de prueba | S1 enriquecimiento por reglas; S2 anotación |
-| **9 dic** · Revisión interna | Demo: grafo de `$group` | Demo: R1–R4 por clase | Demo: 50+ preguntas y anotaciones |
-| **10–14 dic** · Semana 2 | L3 índice MIR–chunk y reindexación; L4 tests | A1 integración; A3 umbrales | S2 revisión cruzada; S3 variantes |
-| **15–16 dic** · Cierre | Inspector y capítulo del grafo | R1–R8 en TEST e informe | Benchmark v1.0 congelado |
+| **2–4 dic** · Arranque | L1 diseño y contratos del grafo | A2 índice MIR–chunk; A3 ficha y ejecutor R1–R4 | S2 contrato y guía de anotación; S1 catálogo de conceptos |
+| **5–9 dic** · Semana 1 | L2 construcción y almacén del grafo; E1 anotación | A1 Graph Retriever sobre grafo de prueba; E1 anotación | S1 enriquecimiento por reglas; S2 migración de las 40; E1 anotación |
+| **9 dic** · Revisión interna | Demo: grafo de `$group` | Demo: R1–R4 por clase | Demo: anotaciones de conceptos y 50+ preguntas |
+| **10–14 dic** · Semana 2 | L3 valoraciones; L4 orden de tests | A1 integración; A2 `concept_ids`, reindexación e inspector | S2 revisión cruzada y congelación; S3 variantes |
+| **15–16 dic** · Cierre | Grafo final y demo | R1–R8 en TEST e informe | S4 umbrales DEV/TEST; benchmark v1.0 congelado |
 | **17 dic** · Reunión | Grafo | Comparativa | Benchmark |
 
 ---
 
 ## 5. Reparto Detallado de Tareas (Sprint 4)
 
-### 5.1. Lucas Sánchez Martín — Grafo: Contratos, Construcción e Inspección
-- **L1 (MÁXIMA · bloqueante): Diseño y contratos del grafo.** `docs/diseno_grafo.md`; `GraphNode`, `GraphEdge` (origen, estado, evidencia, snapshot, acceso), tipos de nodo y relaciones con dominio y rango, `KnowledgeGraphStore` y `GraphValidator`. *Hecho cuando* un grafo de ejemplo de `$group` se valida y las aristas mal tipadas se rechazan.
-- **L2 (MÁXIMA): Construcción y almacén del grafo v1.** Capa de procedencia (VERIFIED), capa de API desde los IDL (`ACCEPTS`), evidencias desde el MIR (`SOLUTION_OF`, `EXAMPLE_OF`); Atlas `kg_nodes`/`kg_edges` y copia JSON local.
-- **L3 (ALTA): Grafo–chunks e inspector.** `find_by_mir_element`, `concept_ids` en los chunks, reindexación e inspector con Mermaid.
-- **L4 (MEDIA): Orden de tests e informes.** Tests por componente, qué valida cada uno y raíz del repositorio limpia.
+El reparto busca que **los tres tengan la misma carga**, no la continuidad con sprints anteriores. Se estima en puntos de esfuerzo (1 punto ≈ una jornada de unas 4 horas): **9 puntos individuales + 2,5 conjuntos = 11,5 por persona**.
 
-### 5.2. Alberto Zurita Aguado — Recuperación por Grafo, Experimentos y Feedback
-- **A1 (MÁXIMA): Graph Retriever.** Intención por reglas, entidades del catálogo, patrones de definición, ejemplo, parámetros y ejercicio, máximo 2 saltos, filtros durante el recorrido y cuarta lista RRF con `GRAPH_RETRIEVAL=on/off`.
-- **A2 (MÁXIMA): Ejecutor y ficha experimental.** R1–R8 y BM25 con stemming sobre el mismo split; Recall@5, MRR y nDCG@5 por clase y variante; fallos de recuperación frente a generación.
-- **A3 (ALTA): Umbrales en desarrollo, validación en prueba.** Cifras reales por modo con preguntas no usadas para ajustar.
-- **A4 (MEDIA): Valoraciones analizables.** Motivos cerrados, botones que desaparecen tras valorar, `analizar_valoraciones.py` y nota sobre recogida y reutilización.
+### 5.1. Lucas Sánchez Martín — Grafo, Feedback y Calidad del Código (9 pt)
+- **L1 (MÁXIMA · 2,5 pt · bloqueante): Diseño y contratos del grafo.** `docs/diseno_grafo.md`; `GraphNode`, `GraphEdge`, tipos de nodo y relaciones con dominio y rango, `KnowledgeGraphStore` y `GraphValidator`.
+- **L2 (MÁXIMA · 3,5 pt): Construcción y almacén del grafo v1.** Capa de procedencia (VERIFIED), API desde los IDL (`ACCEPTS`), evidencias desde el MIR (`SOLUTION_OF`, `EXAMPLE_OF`); Atlas `kg_nodes`/`kg_edges` y copia JSON local.
+- **L3 (MEDIA · 1,5 pt): Valoraciones analizables.** Motivos cerrados, botones que desaparecen tras valorar, `analizar_valoraciones.py` y nota sobre recogida y reutilización.
+- **L4 (MEDIA · 1,5 pt): Orden de tests e informes.** Tests por componente, qué valida cada uno y raíz del repositorio limpia.
 
-### 5.3. Sergio Barbas Vázquez — Enriquecimiento, Benchmark y Robustez
-- **S1 (MÁXIMA): Enriquecimiento por reglas.** `data/conceptos_mongodb.yaml` (40–60 conceptos con alias y namespace), `EnrichmentPipeline` con símbolos, vinculación de conceptos y clasificación sencilla; precisión ≥ 0,8 sobre 30 elementos anotados.
-- **S2 (MÁXIMA): Benchmark ClassGPT-0 v1.** Contrato Core 32.3, evidencias en `mir_element_id`, ≥ 100 preguntas revisadas, splits CALIBRATION/DEVELOPMENT/TEST y 20 % con doble anotación.
-- **S3 (ALTA): Variantes de robustez.** Generador determinista de reformulaciones, erratas, caracteres intercalados, puntuación, tildes y operadores mal escritos.
+### 5.2. Alberto Zurita Aguado — Recuperación por Grafo y Experimentos (9 pt)
+- **A1 (MÁXIMA · 3,5 pt): Graph Retriever.** Intención por reglas, entidades del catálogo, patrones de definición, ejemplo, parámetros y ejercicio, máximo 2 saltos, filtros durante el recorrido y cuarta lista RRF con `GRAPH_RETRIEVAL=on/off`.
+- **A2 (ALTA · 2 pt): Grafo–chunks e inspector.** `find_by_mir_element`, `concept_ids` en los chunks, reindexación e inspector con Mermaid.
+- **A3 (MÁXIMA · 3,5 pt): Ejecutor y ficha experimental.** R1–R8 y BM25 con stemming sobre el mismo split; Recall@5, MRR y nDCG@5 por clase y variante; fallos de recuperación frente a generación.
 
-### 5.4. Tareas Conjuntas
-- **E1 (ALTA): Estructura de la memoria.** Índice de capítulos con responsables, enviado al tutor antes de la reunión.
-- **E2 (MEDIA): Variantes de RAG.** Una ficha por persona (GraphRAG; híbrida y reranking; chunking jerárquico y robustez) con una configuración medible.
+### 5.3. Sergio Barbas Vázquez — Enriquecimiento, Benchmark y Umbrales (9 pt)
+- **S1 (MÁXIMA · 3,5 pt): Enriquecimiento por reglas.** `data/conceptos_mongodb.yaml` (40–60 conceptos con alias y namespace), `EnrichmentPipeline` con símbolos, vinculación de conceptos y clasificación sencilla; precisión ≥ 0,8 sobre 30 elementos.
+- **S2 (MÁXIMA · 3 pt · bloqueante): Benchmark ClassGPT-0 v1.** Contrato Core 32.3, evidencias en `mir_element_id`, guía, validador, migración de las 40, coordinación de la anotación, splits y versión 1.0.
+- **S3 (ALTA · 1,5 pt): Variantes de robustez.** Generador determinista de reformulaciones, erratas, caracteres intercalados, puntuación, tildes y operadores mal escritos.
+- **S4 (ALTA · 1 pt): Umbrales en desarrollo, validación en prueba.** Cifras reales por modo con preguntas no usadas para ajustar.
+
+### 5.4. Tareas Conjuntas (2,5 pt por persona)
+- **E1 (MÁXIMA · 1 pt c/u): Anotación del benchmark.** Cada uno anota unas 20 preguntas nuevas (Lucas: IDL y API; Alberto: agregaciones e índices; Sergio: CRUD y notebooks) y revisa un 20 % de las de otro.
+- **E2 (ALTA · 0,5 pt c/u): Estructura de la memoria.** Índice de capítulos repartido a partes iguales, enviado al tutor antes de la reunión.
+- **E3 (MEDIA · 1 pt c/u): Variantes de RAG.** Una ficha por persona (GraphRAG; híbrida y reranking; chunking jerárquico y robustez) con una configuración medible.
+
+| Persona | Individuales | Conjuntas | Total |
+| :--- | :--- | :--- | :---: |
+| Lucas | L1 2,5 · L2 3,5 · L3 1,5 · L4 1,5 = 9 | 2,5 | **11,5** |
+| Alberto | A1 3,5 · A2 2 · A3 3,5 = 9 | 2,5 | **11,5** |
+| Sergio | S1 3,5 · S2 3 · S3 1,5 · S4 1 = 9 | 2,5 | **11,5** |
 
 ---
 
@@ -100,7 +109,7 @@ El tutor revisó el Sprint 3 completo y orienta la **siguiente fase hacia el gra
 | :--- | :--- |
 | Seguridad, inyección de prompts y revisión de salidas | Acta Sec. 09: después de terminar el grafo. |
 | Multiagente y enrutado por intención con agentes | Acta Sec. 09: alcance sin decidir. |
-| Reutilización de respuestas y preguntas frecuentes | Acta Sec. 08: línea abierta, no prioritaria. |
+| Reutilización de respuestas y preguntas frecuentes | Acta Sec. 08: línea abierta, no prioritaria (solo la nota de L3). |
 | Gestión compartida de versiones | Acta Sec. 02: no prioritaria en la v1. |
 | Extracción de conceptos y relaciones con LLM | Core Sec. 12.8: después de las reglas. |
 | Segunda asignatura | Acta Sec. 12: sin alcance definido. |
@@ -120,16 +129,16 @@ El tutor revisó el Sprint 3 completo y orienta la **siguiente fase hacia el gra
 | Riesgo | Medida |
 | :--- | :--- |
 | Grafo demasiado ambicioso | v1 con relaciones deterministas y reglas, sin LLM, cuatro patrones. |
-| L1 o el contrato de S2 se retrasan | Sesión conjunta el 3 y fusión el 4; A1 y A2 arrancan con datos de prueba. |
+| L1 o el contrato de S2 se retrasan | Sesión conjunta el 3 y fusión el 4; A1 y A3 arrancan con datos de prueba. |
 | Benchmark sesgado hacia una configuración | Preguntas desde el material, evidencias en MIR y TEST congelado antes de R1–R8. |
-| Anotar 100 preguntas lleva tiempo | Anotación repartida entre los tres; calidad antes que cantidad. |
-| El grafo añade latencia sin mejorar | A2 la mide; si no mejora, queda desactivado por defecto. |
+| Anotar 100 preguntas lleva tiempo | Anotación repartida a partes iguales (E1) y coordinada por S2. |
+| El grafo añade latencia sin mejorar | A3 la mide; si no mejora, queda desactivado por defecto. |
 | Festivo del 8 y fechas navideñas | Cierre técnico el 16; el 17 solo la reunión. |
 
 ---
 
 ### Firmas y Responsables
 
-- **Lucas Sánchez Martín** — Grafo: Contratos, Construcción e Inspección
-- **Alberto Zurita Aguado** — Recuperación por Grafo, Experimentos y Feedback
-- **Sergio Barbas Vázquez** — Enriquecimiento, Benchmark y Robustez
+- **Lucas Sánchez Martín** — Grafo, Feedback y Calidad del Código
+- **Alberto Zurita Aguado** — Recuperación por Grafo y Experimentos
+- **Sergio Barbas Vázquez** — Enriquecimiento, Benchmark y Umbrales
