@@ -1,8 +1,8 @@
 # Informe de tests de ClassGPT
 
-- **Fecha:** 2026-12-11 15:18 UTC
-- **Rama y commit:** Sergio @ 9ba9f6c
-- **Resultado:** TODOS LOS TESTS PASAN: 159 de 159 correctos en 3.3 s
+- **Fecha:** 2026-12-11 20:46 UTC
+- **Rama y commit:** Sergio @ 624fbbb
+- **Resultado:** TODOS LOS TESTS PASAN: 187 de 187 correctos en 2.7 s
 
 Los tests son herméticos: no se conectan a MongoDB Atlas ni a las APIs de los modelos.
 
@@ -23,5 +23,6 @@ Los tests son herméticos: no se conectan a MongoDB Atlas ni a las APIs de los m
 | L2 | Conectores y adaptadores a MIR | Core Sec. 9 · Acta Sec. 01 | 9 | 0 | OK |
 | L3 · L4 | Registro de fuentes, versiones e IDL oficial | Core Sec. 5, 7 y 8 · Acta Sec. 09 | 8 | 0 | OK |
 | Otros | test_calibrar_umbral | — | 5 | 0 | OK |
+| Otros | test_enriquecimiento | — | 28 | 0 | OK |
 | Otros | test_fragmentos_sin_nota | — | 2 | 0 | OK |
 | S1 | Fragmentación a partir del MIR | Core Sec. 14 | 29 | 0 | OK |
