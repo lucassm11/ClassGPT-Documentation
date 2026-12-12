@@ -1,8 +1,8 @@
 # Informe de tests de ClassGPT
 
-- **Fecha:** 2026-12-09 15:37 UTC
-- **Rama y commit:** lucas @ 9ba9f6c
-- **Resultado:** TODOS LOS TESTS PASAN: 159 de 159 correctos en 3.0 s
+- **Fecha:** 2026-12-12 12:20 UTC
+- **Rama y commit:** lucas @ 9fc64f8
+- **Resultado:** TODOS LOS TESTS PASAN: 195 de 195 correctos en 3.7 s
 
 Los tests son herméticos: no se conectan a MongoDB Atlas ni a las APIs de los modelos.
 
@@ -21,7 +21,9 @@ Los tests son herméticos: no se conectan a MongoDB Atlas ni a las APIs de los m
 | L1 | Contratos de datos y validador MIR | Core Sec. 11 y 16 · Acta Sec. 09 | 14 | 0 | OK |
 | L1 (Sprint 4) | Contratos y validador del grafo | Core Sec. 13 · Acta 24-Nov Sec. 03 y 10 | 9 | 0 | OK |
 | L2 | Conectores y adaptadores a MIR | Core Sec. 9 · Acta Sec. 01 | 9 | 0 | OK |
+| L2 (Sprint 4) | Construcción y almacenes del grafo | Core Sec. 13.5, 13.8–13.11 · Acta 24-Nov Sec. 10 | 8 | 0 | OK |
 | L3 · L4 | Registro de fuentes, versiones e IDL oficial | Core Sec. 5, 7 y 8 · Acta Sec. 09 | 8 | 0 | OK |
 | Otros | test_calibrar_umbral | — | 5 | 0 | OK |
 | Otros | test_fragmentos_sin_nota | — | 2 | 0 | OK |
 | S1 | Fragmentación a partir del MIR | Core Sec. 14 | 29 | 0 | OK |
+| S1 (Sprint 4) | Enriquecimiento por reglas y catálogo de conceptos | Core Sec. 12 y 13.2–13.3 | 28 | 0 | OK |
