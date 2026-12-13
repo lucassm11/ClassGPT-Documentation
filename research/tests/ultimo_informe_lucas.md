@@ -1,16 +1,17 @@
 # Informe de tests de ClassGPT
 
-- **Fecha:** 2026-12-12 12:20 UTC
-- **Rama y commit:** lucas @ 9fc64f8
-- **Resultado:** TODOS LOS TESTS PASAN: 195 de 195 correctos en 3.7 s
+- **Fecha:** 2026-12-13 17:44 UTC
+- **Rama y commit:** lucas @ 187a152
+- **Resultado:** TODOS LOS TESTS PASAN: 211 de 211 correctos en 2.0 s
 
 Los tests son herméticos: no se conectan a MongoDB Atlas ni a las APIs de los modelos.
 
 | Tarea | Qué se comprueba | Referencia | Tests | Fallan | Estado |
 | --- | --- | --- | ---: | ---: | --- |
 | A1 | Recuperación con y sin reranking | Core Sec. 18.7 · Acta Sec. 04 | 8 | 0 | OK |
+| A1 (Sprint 4) | Recuperación por el grafo de conocimiento | Core Sec. 19 · Acta 24-Nov Sec. 10 | 10 | 0 | OK |
 | A2 | Abstención ante preguntas fuera del temario | Core Sec. 22 · Acta Sec. 04 | 7 | 0 | OK |
-| A3 | Colección de chunks v2 con filtros | Core Sec. 16 y 17 · Acta Sec. 09 | 8 | 0 | OK |
+| A3 | Colección de chunks v2 con filtros | Core Sec. 16 y 17 · Acta Sec. 09 | 13 | 0 | OK |
 | A4 | Auditoría de respuestas | Core Sec. 27.8 · Acta Sec. 05 | 6 | 0 | OK |
 | Base | Errores de la API del LLM | Sprints 1 y 2 | 6 | 0 | OK |
 | Base | IDL, crawler, parser de código y caché | Sprints 1 y 2 | 9 | 0 | OK |
@@ -25,5 +26,5 @@ Los tests son herméticos: no se conectan a MongoDB Atlas ni a las APIs de los m
 | L3 · L4 | Registro de fuentes, versiones e IDL oficial | Core Sec. 5, 7 y 8 · Acta Sec. 09 | 8 | 0 | OK |
 | Otros | test_calibrar_umbral | — | 5 | 0 | OK |
 | Otros | test_fragmentos_sin_nota | — | 2 | 0 | OK |
-| S1 | Fragmentación a partir del MIR | Core Sec. 14 | 29 | 0 | OK |
+| S1 | Fragmentación a partir del MIR | Core Sec. 14 | 30 | 0 | OK |
 | S1 (Sprint 4) | Enriquecimiento por reglas y catálogo de conceptos | Core Sec. 12 y 13.2–13.3 | 28 | 0 | OK |
