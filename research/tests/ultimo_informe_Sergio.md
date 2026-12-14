@@ -1,8 +1,8 @@
 # Informe de tests de ClassGPT
 
-- **Fecha:** 2026-12-14 11:46 UTC
-- **Rama y commit:** Sergio @ 870a9c0
-- **Resultado:** HAY TESTS QUE FALLAN: 215 de 216 correctos en 3.3 s
+- **Fecha:** 2026-12-14 15:55 UTC
+- **Rama y commit:** Sergio @ 4154d80
+- **Resultado:** HAY TESTS QUE FALLAN: 220 de 221 correctos en 2.8 s
 
 Los tests son herméticos: no se conectan a MongoDB Atlas ni a las APIs de los modelos.
 
@@ -24,9 +24,10 @@ Los tests son herméticos: no se conectan a MongoDB Atlas ni a las APIs de los m
 | L2 | Conectores y adaptadores a MIR | Core Sec. 9 · Acta Sec. 01 | 9 | 0 | OK |
 | L2 (Sprint 4) | Construcción y almacenes del grafo | Core Sec. 13.5, 13.8–13.11 · Acta 24-Nov Sec. 10 | 8 | 0 | OK |
 | L3 · L4 | Registro de fuentes, versiones e IDL oficial | Core Sec. 5, 7 y 8 · Acta Sec. 09 | 8 | 0 | OK |
-| Otros | test_calibrar_umbral | — | 7 | 0 | OK |
-| Otros | test_contrato_benchmark | — | 3 | 1 | FALLA |
+| Otros | test_calibrar_umbral | — | 8 | 0 | OK |
+| Otros | test_contrato_benchmark | — | 4 | 1 | FALLA |
 | Otros | test_fragmentos_sin_nota | — | 2 | 0 | OK |
+| Otros | test_variantes_benchmark | — | 3 | 0 | OK |
 | S1 | Fragmentación a partir del MIR | Core Sec. 14 | 30 | 0 | OK |
 | S1 (Sprint 4) | Enriquecimiento por reglas y catálogo de conceptos | Core Sec. 12 y 13.2–13.3 | 28 | 0 | OK |
 
