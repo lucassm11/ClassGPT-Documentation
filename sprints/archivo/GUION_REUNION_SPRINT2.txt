@@ -1,0 +1,274 @@
+================================================================================
+CHULETA DE ARCHIVOS Y FUNCIONES — SPRINT 2 (CLASSGPT)
+================================================================================
+Documento de referencia para la reunion de Sprint 2.
+Detalle exacto de cada archivo implementado: que hace el archivo, por que se ha
+hecho y que hace cada una de sus funciones.
+
+================================================================================
+1. src/ingestion/github_crawler.py
+================================================================================
+* ¿Que hace el archivo?
+  Descarga especificaciones y clona repositorios de GitHub de forma ligera,
+  recorre sus carpetas y extrae archivos de diversos formatos (.py, .js, .md, .json)
+  para convertirlos en fragmentos de informacion utilizables por el asistente.
+
+* ¿Por que se ha hecho?
+  Para que el asistente no dependa exclusivamente de diapositivas PDF locales y
+  pueda alimentarse de repositorios de codigo de practicas y de la documentacion
+  tecnica oficial de MongoDB alojada en GitHub.
+
+* Funciones y que hace cada una:
+  - download_raw_file(url, dest_path): Descarga un archivo individual desde una
+    URL cruda de GitHub mediante peticiones HTTP estandar y lo guarda en disco.
+  - sync_mongodb_idl_catalog(output_dir): Descarga los 7 archivos de comandos
+    IDL oficiales de MongoDB desde GitHub y los almacena en la carpeta local data/idl/.
+  - clone_or_update_repo(repo_url, local_dest): Clona un repositorio con --depth 1
+    (solo el ultimo commit para ahorrar espacio). Si la carpeta ya existe con un .git,
+    ejecuta un git pull incremental para descargar unicamente los cambios nuevos.
+  - extract_repository_materials(repo_path): Recorre los directorios del repositorio
+    descargado, filtra archivos utiles por extension (.py, .js, .md, .json) y delega
+    cada uno en su parser correspondiente.
+  - clone_and_extract(repo_url, local_dest): Funcion atomica que combina los dos
+    pasos: clona o actualiza el repositorio y devuelve directamente la lista de
+    DocumentChunk extraidos.
+
+================================================================================
+2. src/parsers/code_parser.py
+================================================================================
+* ¿Que hace el archivo?
+  Analiza archivos de codigo fuente Python (.py) utilizando el arbol de sintaxis
+  abstracta nativo del lenguaje (ast).
+
+* ¿Por que se ha hecho?
+  Porque cortar el codigo fuente en bloques fijos de palabras parte funciones y
+  clases por la mitad. Con este parser, cada funcion o clase se extrae completa,
+  asociando sus docstrings y anotando su rango exacto de lineas.
+
+* Funciones y que hace cada una:
+  - PythonCodeParser.__init__(min_code_lines=1): Inicializa el parser y define
+    el umbral minimo de lineas para descartar fragmentos vacios o triviales.
+  - PythonCodeParser.parse(file_path): Abre el archivo Python, genera el arbol
+    sintactico (ast.parse) y extrae los fragmentos estructurados.
+  - _extract_nodes(tree, lines, file_path): Recorre los nodos del arbol sintactico
+    reconociendo definiciones de funciones (ast.FunctionDef), metodos y clases
+    (ast.ClassDef), calcula sus lineas de inicio y fin (line_start, line_end) y
+    crea los fragmentos con su metadata.
+
+================================================================================
+3. src/parsers/idl_parser.py
+================================================================================
+* ¿Que hace el archivo?
+  Analiza sintacticamente archivos IDL (Interface Definition Language) de MongoDB (.idl).
+
+* ¿Por que se ha hecho?
+  Para procesar las especificaciones formales de los comandos del motor de MongoDB
+  (aggregate, find, createIndexes, etc.) y extraer parametros tecnicos de bajo nivel
+  que no aparecen en las diapositivas de clase.
+
+* Funciones y que hace cada una:
+  - MongoIDLParser.__init__(enrich_with_llm=False): Configura el parser y define
+    si se enriquecen o no las descripciones tecnicas mediante el LLM.
+  - MongoIDLParser.parse(file_path): Lee el archivo .idl e identifica los bloques
+    de comandos del motor y sus estructuras asociadas.
+  - _extract_commands(text, file_name): Localiza la definicion del comando principal,
+    extrayendo su nombre, descripcion tecnica, campos obligatorios y opciones de
+    ejecucion (allowDiskUse, bypassDocumentValidation, etc.).
+  - _extract_structs(text, file_name): Identifica tipos de datos y estructuras
+    auxiliares que componen las opciones complejas del comando.
+  - to_citation(): Genera la cita oficial en el formato [archivo.idl - Comando nombre].
+
+================================================================================
+4. src/retrieval/atlas_store.py
+================================================================================
+* ¿Que hace el archivo?
+  Gestiona el almacenamiento y la busqueda vectorial en la nube mediante MongoDB
+  Atlas Vector Search, manteniendo a la vez una cache local en disco para arranque
+  rapido y tolerancia a fallos.
+
+* ¿Por que se ha hecho?
+  Para sustituir el almacenamiento en memoria volatil del Sprint 1 por una base
+  de datos vectorial real en la nube, asegurando persistencia, escalabilidad y la
+  capacidad de funcionar sin conexion gracias a la persistencia hibrida.
+
+* Funciones y que hace cada una:
+  - AtlasVectorStore.__init__(connection_uri, db_name, collection_name, auto_connect=True):
+    Inicializa la configuracion de conexion con el cluster de Atlas y define la coleccion de vectores.
+  - connect(): Establece la conexion con Atlas; si falla la red o no hay credenciales,
+    activa el modo desconectado para usar los datos locales sin romper la aplicacion.
+  - add(chunks, embeddings): Inserta fragmentos y vectores en Atlas asociando un
+    chunk_id unico a cada uno, lo que evita registros duplicados si el proceso se ejecuta varias veces.
+  - search(query_vector, top_k=5): Realiza la busqueda de los fragmentos mas
+    similares utilizando la metrica de similitud por coseno (en Atlas si hay conexion,
+    o en local si esta desconectado).
+  - create_vector_search_index_spec(num_dimensions=384, similarity="cosine"):
+    Devuelve la especificacion tecnica en JSON necesaria para dar de alta el indice
+    de busqueda vectorial en la interfaz de MongoDB Atlas.
+  - save_local_cache(cache_path): Guarda todos los fragmentos y vectores en un
+    archivo binario (.pkl) para permitir arranques inmediatos (<0,1 s).
+  - load_local_cache(cache_path, connection_uri): Carga el almacen vectorial
+    directamente desde el archivo local .pkl.
+
+================================================================================
+5. src/ingestion/mongo_corpus.py
+================================================================================
+* ¿Que hace el archivo?
+  Es el orquestador del pipeline unificado de ingesta de todo el material docente de la asignatura.
+
+* ¿Por que se ha hecho?
+  Para unificar en una sola interfaz la lectura de todas las fuentes heterogeneas
+  (PDFs de teoria, Notebooks de practicas, IDLs de GitHub y archivos .py), la
+  vectorizacion y la carga tanto en Atlas como en disco.
+
+* Funciones y que hace cada una:
+  - cargar_documentos_mongodb(raiz, enrich_with_llm=False): Recorre las carpetas
+    del material docente y aplica a cada archivo su parser correspondiente
+    (PDFSlideParser, NotebookParser, MongoIDLParser y PythonCodeParser), devolviendo
+    una lista homogenea de fragmentos.
+  - construir_vector_store(raiz): Ejecuta el pipeline completo: recopila los documentos,
+    calcula sus vectores con paraphrase-multilingual-MiniLM-L12-v2, los inserta en
+    MongoDB Atlas y guarda la cache vector_store_mongodb.pkl.
+  - cargar_vector_store(raiz): Funcion que ejecuta la aplicacion web al arrancar:
+    conecta con MongoDB Atlas si hay conexion y, si no, carga la cache local de respaldo.
+
+================================================================================
+6. src/retrieval/rerank.py
+================================================================================
+* ¿Que hace el archivo?
+  Implementa la reordenacion semantica de fragmentos mediante el modelo Cross-Encoder
+  de Cohere Rerank.
+
+* ¿Por que se ha hecho?
+  Porque la busqueda vectorial por embeddings densos a veces recupera textos que
+  comparten palabras pero no responden con exactitud a la pregunta. Este modulo
+  reordena los 20 mejores candidatos para colocar los mas relevantes arriba.
+
+* Funciones y que hace cada una:
+  - CohereReranker.__init__(api_key=None, model="rerank-multilingual-v3.0"):
+    Inicializa el cliente oficial de Cohere con el modelo multilingüe de reordenacion.
+  - CohereReranker.rerank(query, documents, top_k=5): Envia la pregunta y los
+    textos candidatos a la API de Cohere y devuelve los top_k documentos reordenados
+    con su nueva puntuacion de relevancia.
+
+================================================================================
+7. src/assistant.py (Actualizaciones de Sprint 2)
+================================================================================
+* ¿Que hace el archivo?
+  Es el controlador principal del asistente RAG: recibe la pregunta del usuario,
+  coordina la busqueda vectorial, aplica el rerank con Cohere y llama al LLM para
+  generar la respuesta con citas.
+
+* ¿Por que se ha modificado en Sprint 2?
+  Para sustituir el vector store antiguo por el nuevo AtlasVectorStore, integrar
+  la reordenacion con Cohere y formatear las citas de codigo e IDLs.
+
+* Funciones y que hace cada una:
+  - iniciar(raiz): Carga el modelo de embeddings, inicializa el almacen de Atlas
+    o la cache local y configura los clientes del LLM y de Cohere.
+  - tipo_de_fuente(chunk): Clasifica el fragmento devuelto para pintar la etiqueta
+    visual en la web ("comando", "codigo", "celda" o "diapositiva").
+  - responder(pregunta): Ejecuta la consulta completa: codifica la pregunta, recupera
+    candidatos, aplica rerank con Cohere si hay clave (o usa orden denso con aviso si
+    no la hay), pide la respuesta al LLM y mide las latencias de cada etapa.
+
+================================================================================
+8. .github/workflows/benchmark_release.yml
+================================================================================
+* ¿Que hace el archivo?
+  Define el flujo de trabajo de integracion continua (CI/CD) en los servidores
+  de GitHub Actions.
+
+* ¿Por que se ha hecho?
+  Para automatizar la validacion de calidad: cada vez que se suben cambios a la
+  rama release, se lanza el benchmark de evaluacion, se comprueban los umbrales
+  de fidelidad y se compila el informe tecnico sin intervencion manual.
+
+* Etapas que ejecuta el workflow:
+  1. Configura una maquina virtual Linux con Python.
+  2. Instala dependencias y prepara variables de entorno.
+  3. Ejecuta scripts/automatizar_release.py.
+  4. Publica el PDF generado como artefacto en GitHub Actions y lo sube al
+     repositorio de documentacion.
+
+================================================================================
+9. scripts/automatizar_release.py
+================================================================================
+* ¿Que hace el archivo?
+  Es el script de entrada que orquesta la ejecucion del benchmark de calidad y la
+  llamada a la generacion del informe.
+
+* ¿Por que se ha hecho?
+  Para actuar de puente entre el runner de CI/CD de GitHub Actions y los modulos
+  internos de evaluacion y ReportLab.
+
+* Funciones y que hace cada una:
+  - evaluar_calidad(): Lanza las consultas del benchmark contra el asistente y
+    recopila las metricas de respuesta.
+  - verificar_calidad(metricas): Comprueba que los resultados cumplan los umbrales
+    minimos establecidos de fidelidad, precision y tasa de alucinacion.
+  - main(): Punto de entrada principal que ejecuta la evaluacion, comprueba los
+    gates de calidad y lanza la creacion del PDF ejecutivo.
+
+================================================================================
+10. scripts/generar_informe_pdf.py
+================================================================================
+* ¿Que hace el archivo?
+  Genera un documento PDF ejecutivo de 4 paginas utilizando la libreria ReportLab.
+
+* ¿Por que se ha hecho?
+  Para entregar un informe formal, maquetado y con graficas visuales que resuma
+  el rendimiento del sistema RAG tras cada release.
+
+* Funciones y que hace cada una:
+  - crear_grafico_modelos(): Construye una grafica de barras en formato ReportLab
+    Drawing comparando fidelidad y precision entre GPT-4o mini, Gemini 2.5 Flash y Llama 3.
+  - generar_informe_pdf(ruta_salida, datos_benchmark): Maqueta las 4 paginas del
+    informe: portada corporativa, tablas de metricas detalladas, graficas comparativas,
+    tasa de alucinacion de citas y analisis de costes por cada 1.000 consultas.
+
+================================================================================
+11. tests/test_lucas_sprint2.py
+================================================================================
+* ¿Que hace el archivo?
+  Agrupa la suite de pruebas unitarias automatizadas que validan todos los
+  componentes desarrollados en el Sprint 2.
+
+* ¿Por que se ha hecho?
+  Para garantizar que el crawler, los parsers, el Vector Store de Atlas y el
+  pipeline unificado funcionan al 100% de forma reproducible, sin depender de red
+  externa ni dejar residuos en disco.
+
+* Tests y que valida cada uno:
+  - test_python_code_parser_ast: Verifica que el parser de codigo extrae funciones,
+    clases y lineas exactas (line_start, line_end).
+  - test_github_crawler_urls_mapeadas: Comprueba que las URLs de los 7 comandos
+    IDL oficiales de MongoDB estan correctamente definidas.
+  - test_github_crawler_extract_multiformato: Verifica que el crawler procesa
+    archivos heterogeneos (.py, .js, .md, .json) y les asigna sus metadatos correspondientes.
+  - test_clone_or_update_y_clone_and_extract: Crea un repositorio Git falso en un
+    directorio temporal (tempfile), comprueba que clone_and_extract lo clona y
+    extrae sus fragmentos, y comprueba que una segunda llamada con clone_or_update_repo
+    hace git pull sin errores.
+  - test_atlas_vector_store_operaciones_locales_e_idempotencia: Verifica que
+    AtlasVectorStore.add() inserta sin duplicar, que search() ordena por similitud
+    coseno y que la especificacion del indice vectorial tiene 384 dimensiones.
+  - test_persistencia_cache_local_carga_rapida: Comprueba que la cache .pkl se
+    serializa y se vuelve a cargar en memoria en menos de 0,2 segundos.
+  - test_pipeline_unificado_ingesta_total: Valida la orquestacion conjunta de todas
+    las fuentes en una unica llamada.
+
+================================================================================
+12. PRUEBAS RAPIDAS DE DEMOSTRACION
+================================================================================
+* En Consola:
+    python -m unittest tests/test_lucas_sprint2.py -v
+    python app.py
+
+* En la Web (http://127.0.0.1:5000):
+  1. IDL de GitHub:
+     "¿Que parametros tecnicos o campos componen la especificacion formal del comando aggregate en MongoDB?"
+     -> Cita: [aggregate_command.idl - Comando aggregate], etiqueta [Comando] y desplegable "▶ Texto del fragmento".
+  2. Codigo Python (AST):
+     "¿Que hace la funcion cleanup_graph_files en el archivo visualization.py y como gestiona los ficheros temporales?"
+     -> Cita: [visualization.py - Funcion cleanup_graph_files() (L95-L101)] y etiqueta [Codigo].
+================================================================================
