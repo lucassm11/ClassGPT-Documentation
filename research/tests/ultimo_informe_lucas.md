@@ -1,9 +1,9 @@
 # Informe de tests de ClassGPT
 
-- **Fecha:** 2026-12-15 22:45 UTC
-- **Rama y commit:** lucas @ b27e997
-- **Ejecución:** https://github.com/lucassm11/ClassGPT-Code/actions/runs/49666338807
-- **Resultado:** TODOS LOS TESTS PASAN: 236 de 236 correctos en 2.7 s
+- **Fecha:** 2026-12-17 09:42 UTC
+- **Rama y commit:** lucas @ 9dcab19
+- **Ejecución:** https://github.com/lucassm11/ClassGPT-Code/actions/runs/50023001098
+- **Resultado:** TODOS LOS TESTS PASAN: 239 de 239 correctos en 4.1 s
 
 Los tests son herméticos: no se conectan a MongoDB Atlas ni a las APIs de los modelos.
 
@@ -26,10 +26,10 @@ Los tests son herméticos: no se conectan a MongoDB Atlas ni a las APIs de los m
 | asistente | errores_llm | Errores de la API del modelo (cuota, saturación, timeout) sin guardar la clave ni el cuerpo. | 6 | 0 | OK |
 | asistente | formato | Paso de la respuesta en Markdown a HTML seguro para la web. | 2 | 0 | OK |
 | asistente | fragmentos_sin_nota | Fragmentos sin similitud (solo BM25 o símbolo técnico): llegan al modelo y a la web sin nota. | 2 | 0 | OK |
-| evaluacion | calibrar_umbral | Calibración del umbral de abstención: el informe separa significado e híbrido. | 12 | 0 | OK |
+| evaluacion | calibrar_umbral | Calibración del umbral de abstención: el informe separa significado e híbrido. | 15 | 0 | OK |
+| evaluacion | contrato_benchmark | Pruebas del contrato S2 y las evidencias del benchmark ClassGPT-0. | 4 | 0 | OK |
 | evaluacion | experimentos | El ejecutor de A3: acierto por elemento MIR, fallo de recuperación y métricas estables. | 4 | 0 | OK |
 | evaluacion | generacion_benchmark | Generación de casos del benchmark y métricas de recuperación (Core 30 y 32). | 15 | 0 | OK |
-| evaluacion | informe_tests | El informe agrupa tests tanto en subcarpetas como en la raíz de tests/. | 2 | 0 | OK |
+| evaluacion | informe_tests | El informe agrupa tests por etapa y componente. | 2 | 0 | OK |
 | evaluacion | metricas | Métricas del benchmark: citas, redundancia, latencias y nota semántica (Core 30). | 19 | 0 | OK |
-| evaluacion | contrato_benchmark | Pruebas del contrato S2 y las evidencias del benchmark ClassGPT-0. | 4 | 0 | OK |
 | evaluacion | variantes_benchmark | Pruebas de determinismo y conservación de anotaciones en variantes. | 3 | 0 | OK |
