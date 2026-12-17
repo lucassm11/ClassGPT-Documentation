@@ -1,9 +1,9 @@
 # Informe de tests de ClassGPT
 
-- **Fecha:** 2026-12-17 10:58 UTC
-- **Rama y commit:** lucas @ ac9477f
-- **Ejecución:** https://github.com/lucassm11/ClassGPT-Code/actions/runs/50036713961
-- **Resultado:** TODOS LOS TESTS PASAN: 240 de 240 correctos en 4.6 s
+- **Fecha:** 2026-12-17 15:47 UTC
+- **Rama y commit:** lucas @ 82f7efb
+- **Ejecución:** https://github.com/lucassm11/ClassGPT-Code/actions/runs/50092433140
+- **Resultado:** TODOS LOS TESTS PASAN: 240 de 240 correctos en 3.8 s
 
 Los tests son herméticos: no se conectan a MongoDB Atlas ni a las APIs de los modelos.
 
